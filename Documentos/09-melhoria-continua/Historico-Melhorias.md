@@ -4698,3 +4698,41 @@ Medido em 25/11/2026, com os dois PRs aplicados sobre a `develop`:
 ### Limites
 
 - `workflow_run` só executa o workflow que está na branch padrão, então a validação real é o primeiro push na `develop` depois do merge dos dois PRs.
+
+---
+
+## M-095 — Migrações versionadas de índices (ARQ-07)
+
+**Data:** 02/12/2026 · **Origem:** gap ARQ-07 da [Análise de Escalabilidade, Segurança e Custo para o DF](../02-arquitetura-tecnica/Analise-Escalabilidade-Seguranca-DF-v1.0.md): índices nascendo das anotações no startup de cada instância, sem histórico, e um índice único novo diante de duplicatas derrubando o boot da produção · **PRs:** pulseira-verde-backend e pulseira-verde-docs (`feature/arq-07-migracoes-versionadas` e `doc/arq-07-migracoes-versionadas`)
+
+### O que mudou
+
+- **`Migracao`** (`config/migracao`): `versao()`, `descricao()` e `aplicar(MongoTemplate)`. Cada migração é um bean; a ordem é a da versão, e versão repetida ou menor que 1 impede a subida.
+- **`ExecutorMigracoes`**: roda quando todos os beans estão criados, antes de o servidor web abrir a porta e antes de qualquer `ApplicationRunner` (seed, reconciliações, `VisitaAtivaUnicaRunner`). Aplica as versões que não estão em `migracoes_aplicadas` e grava uma linha por versão (`_id` = versão, descrição, data e duração).
+- **Uma instância por vez:** a aplicação acontece sob a `TravaDistribuida` (SOL-02). Diferente do seed, quem não pega a trava **espera** (de 2 em 2 s, até 6 min) e só segue quando não há nada pendente. Se a dona morrer no meio, a trava vence em 5 min e quem espera assume. Sem nada pendente, a trava nem é tocada.
+- **Falha derruba a subida:** exceção numa migração, espera esgotada ou versões inválidas interrompem o boot; a versão que falhou não é registrada e roda de novo na próxima subida.
+- **v1 (`V001IndicesIniciais`):** os 27 índices que vinham de `@Indexed`, `@CompoundIndex` e `@GeoSpatialIndexed`, com os mesmos nomes e opções (`email_1_proposito_1`, `idx_ativo_tipo`, `geofence_2dsphere`, TTL `expiraEm` etc.). Usa o nome da coleção por extenso, não a classe do documento, para descrever o banco daquela versão. Os dois índices parciais de visita ativa seguem com o `VisitaAtivaUnicaRunner`, que precisa encerrar duplicadas antes.
+- **`spring.data.mongodb.auto-index-creation=false`** em `application-hom.properties` (novo) e `application-prod.properties`. O desenvolvimento segue com o auto-index ligado, e as anotações continuam nos documentos.
+
+### Decisões
+
+- **Sem Mongock.** A análise de 18/10 recomendava Mongock; a especificação de 13/11 trocou por uma interface própria: a trava distribuída já existia, e são duas classes em vez de uma dependência nova. Nada depende do Google Cloud (a infraestrutura vai para a Oracle).
+- **Esperar, não pular.** Com o seed, a instância que pula segue sem prejuízo. Com índices, seguir sem eles deixaria passar duplicata em índice único.
+- **Anotações e migração precisam bater.** O teste `MigracoesIndicesIntegracaoTest` tira o esperado das próprias anotações, pelo mesmo resolvedor do auto-index do Spring Data. Um `@Indexed` novo sem a migração correspondente quebra o teste.
+
+### Verificação
+
+Medido em 02/12/2026, sobre a `develop` (`a7273c7`), JDK 25 e Testcontainers (`mongo:7.0`):
+
+- **Antes de escrever a v1:** a aplicação subiu com o auto-index ligado num banco vazio e os índices de todas as coleções foram listados. A v1 reproduz essa lista: 27 índices de anotação, mais os dois parciais de visita ativa, que ficam com o runner.
+- **`ExecutorMigracoesIntegracaoTest` (10 testes):** banco vazio recebe todas, em ordem de versão; segunda partida não reaplica e só roda a versão nova; duas instâncias subindo juntas aplicam uma vez só, a segunda espera e as duas sobem; falha interrompe, não registra e é reaplicada depois; espera esgotada interrompe; trava vencida é assumida; sem pendência a trava não é tocada; espera interrompida interrompe; versões repetidas ou não positivas são recusadas.
+- **`MigracoesIndicesIntegracaoTest` (2 testes):** subida real da aplicação com `auto-index-creation=false`: o banco fica com exatamente os índices que as anotações declaram (nome, chave na ordem, `unique`, `sparse`, TTL) e a v1 registrada; num banco que já tem os índices criados pelas anotações, a v1 não muda nada.
+- **Suíte completa (`gradlew test`):** 789 testes (eram 777 na M-093; +12). Na primeira rodada, 2 falhas no `SeedRunnerGemeosTest`, arquivo que este PR não toca, por causa do locale do contêiner (nome de arquivo com acento sem UTF-8); com `LC_ALL=C.UTF-8` os 3 testes dele passam.
+- **Cobertura (JaCoCo) do código novo:** `ExecutorMigracoes` 67/67 linhas e 20/20 ramos; `V001IndicesIniciais` 47/47 linhas.
+- **Não verificado:** Sonar e CD; rodam no PR.
+
+### Limites
+
+- **Não medido num banco real com dados:** a v1 foi testada em banco vazio e num banco com os índices criados pelas anotações, ambos em Testcontainers. Se o banco de dev ou de homologação tiver algum índice antigo com o mesmo campo e outro nome ou opção, o `createIndex` falha e a subida para. O primeiro deploy na `develop` e a rc seguinte são a medição; antes da rc, vale listar os índices do banco de homologação (`db.<coleção>.getIndexes()`).
+- Migração aplicada não se edita: mudança de índice vira a próxima versão.
+- A trava das migrações vale 5 min. Uma migração futura que construa índice em coleção grande e passe disso pode ter a trava tomada por outra instância no meio; nesse caso, aumentar a validade junto com a migração.
