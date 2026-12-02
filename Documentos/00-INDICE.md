@@ -1,7 +1,14 @@
 # 📚 Índice Central da Documentação — saude-monitor
 
 > **Sistema de Monitoramento Hospitalar por Geolocalização (Clinical Sanctuary)**
-> Última atualização: 25/11/2026 · Responsável: Gabriel Vogado
+> Última atualização: 02/12/2026 · Responsável: Gabriel Vogado
+
+---
+
+## 📌 Revisão 02/12/2026 — Homologação do backend v1.0.0-rc.21
+
+**O que entrou:** o registro [`homologacoes/backend-v1.0.0-rc.21.md`](./10-git-flow/homologacoes/backend-v1.0.0-rc.21.md), que leva as migrações versionadas de índices (pulseira-verde-backend #30, ARQ-07, M-095) e o comentário no CD que validou a pré-release `dev` (#29). Primeira subida da homologação com o auto-index desligado. Sem rc nova do app: o par de teste é APK rc.22 + backend rc.21.
+**Sem mudança:** `De-Para-Backlog-Features.md` e `Historico-Melhorias.md` (registro de rc).
 
 ---
 
