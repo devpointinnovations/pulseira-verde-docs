@@ -4736,3 +4736,27 @@ Medido em 02/12/2026, sobre a `develop` (`a7273c7`), JDK 25 e Testcontainers (`m
 - **Não medido num banco real com dados:** a v1 foi testada em banco vazio e num banco com os índices criados pelas anotações, ambos em Testcontainers. Se o banco de dev ou de homologação tiver algum índice antigo com o mesmo campo e outro nome ou opção, o `createIndex` falha e a subida para. O primeiro deploy na `develop` e a rc seguinte são a medição; antes da rc, vale listar os índices do banco de homologação (`db.<coleção>.getIndexes()`).
 - Migração aplicada não se edita: mudança de índice vira a próxima versão.
 - A trava das migrações vale 5 min. Uma migração futura que construa índice em coleção grande e passe disso pode ter a trava tomada por outra instância no meio; nesse caso, aumentar a validade junto com a migração.
+
+---
+
+## M-096 — Visão geral do painel: cards de sugestões e feedbacks com dado real (F-11)
+
+**Data:** 04/12/2026 · **Origem:** pedido do PO: tirar os cards "em breve" da página inicial do painel · **PRs:** [pulseira-verde-backend #32](https://github.com/devpointinnovations/pulseira-verde-backend/pull/32) e [pulseira-verde-admin #5](https://github.com/devpointinnovations/pulseira-verde-admin/pull/5)
+
+### O que mudou
+
+- **Sugestões pendentes:** o painel usa o total da fila `PENDENTE` do `GET /api/v1/hospitais/sugestoes`, que já existia (E1-06/E7-09), pedindo uma página de 1 item. O card leva à fila de moderação.
+- **Feedbacks (90 dias):** novo `GET /api/v1/admin/feedbacks/contagem`, só ADMIN, que devolve o total de feedbacks criados nos últimos 90 dias (mesma janela da RN-14) e a janela usada. Nenhum feedback individual sai do endpoint (RN-19). A contagem é feita no Mongo pelo índice de `criadoEm`.
+- Cada card tem seu próprio estado: falha numa contagem mostra "—" só naquele card.
+
+### Decisões
+
+- **Endpoint novo em vez de somar os indicadores pelo painel** (decisão do PO em 03/12/2026): somar o `nAvaliacoes` de cada hospital custaria centenas de chamadas e esconderia os hospitais com menos de 5 avaliações (RN-15).
+
+### Verificação
+
+Medido em 03/12/2026, sobre a `develop` dos dois repositórios:
+
+- **Backend:** `ContagemFeedbacksServiceTest` (relógio fixo) e `AdminFeedbackContagemIntegracaoTest` (Mongo real e filtro de segurança real: 401 sem token, 403 para USER, ADMIN conta 2 de 3 feedbacks, o de 91 dias fica de fora). Sem a regra nova do `SecurityConfig`, o teste do 403 falha. Suíte completa: 794 testes (eram 789). Cobertura do código novo: 100% das linhas. Contrato OpenAPI: 46 → 47 operações.
+- **Painel:** 135 testes (eram 126), `dashboard.ts` e `feedback.ts` com 100% das linhas; `ng build` limpo.
+- **Não verificado:** E2E com login ADMIN real contra o backend de dev; Sonar e CD rodam nos PRs.

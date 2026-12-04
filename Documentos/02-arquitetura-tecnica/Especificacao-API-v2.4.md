@@ -6,7 +6,7 @@
 > |---|---|
 > | **Versão** | 2.4 |
 > | **Status** | Contrato em validação — endpoints já implementados na `develop`; alterações refletidas neste documento e registradas por PR |
-> | **Data** | 07/08/2026 (última atualização: 24/11/2026 — campos opcionais da tendência no §2.5 e §3.5, E4-06) |
+> | **Data** | 07/08/2026 (última atualização: 03/12/2026 — `GET /api/v1/admin/feedbacks/contagem` no §3.4, painel F-11) |
 > | **Base** | Árvore Tecnológica v2.1 (ADRs) · Documento Negocial v2.1 (RN) · Backlog v2.2 (Fase 0 + E1–E8) |
 > | **Padrão** | REST + JSON · OpenAPI 3.1 (geração automática a partir do código — E8-09 entregue) |
 > | **O que mudou na v2.4** | Novo `GET /api/v1/contas/feedbacks/pendentes` 🔒 (visitas do titular que ainda aceitam feedback). `POST /api/v1/feedbacks` passa a aceitar visita `GPS_INTERROMPIDO` (celular descarregado dentro do hospital) e recusa com 404 a visita cuja janela de 24h após a saída já fechou (RN-09). Versão anterior (2.3) preservada em `_historico/Especificacao-API-v2.3.md`. Ver [M-029](../09-melhoria-continua/Historico-Melhorias.md). |
@@ -509,6 +509,13 @@ Visitas do titular que ainda aceitam feedback: encerradas (`FINALIZADA` ou `GPS_
     "saida": "2026-10-04T10:00:00Z", "prazo": "2026-10-05T10:00:00Z" }
 ]
 ```
+
+#### `GET /api/v1/admin/feedbacks/contagem` 🛡️ (03/12/2026)
+Total de feedbacks criados nos últimos **90 dias** (mesma janela da RN-14), de todos os hospitais, para o card "Feedbacks (90 dias)" da visão geral do painel (F-11). Só o número agregado: nenhum feedback individual sai daqui (RN-19). Sem token: **401**; papel diferente de ADMIN: **403**. **200**
+```json
+{ "total": 1234, "dias": 90, "desde": "2026-09-04T12:00:00Z", "ate": "2026-12-03T12:00:00Z" }
+```
+`desde` é inclusivo; `ate` é o instante da contagem.
 
 ---
 
