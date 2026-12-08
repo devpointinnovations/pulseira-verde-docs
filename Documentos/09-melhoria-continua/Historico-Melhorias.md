@@ -4812,3 +4812,25 @@ Medido em 03/12/2026, sobre a `develop` dos dois repositórios:
 
 - Sem o serviço em primeiro plano não há heartbeat. A visita pode cair em `GPS_INTERROMPIDO`, e o checkout com `ocorridoEm` corrige isso dentro de 24h.
 - O deploy de produção falha até existir `SENTRY_DSN_PROD`.
+
+
+## M-098 — Swagger e contrato OpenAPI só no perfil dev (SEG-07)
+
+**Data:** 08/12/2026 · **Origem:** aviso do Sentry "SpringDoc: /swagger-ui.html habilitado por padrão" (`SpringDocAppInitializer`, 8 eventos em dev) · **PR:** [pulseira-verde-backend #35](https://github.com/devpointinnovations/pulseira-verde-backend/pull/35)
+
+### O que mudou
+
+- `application.properties`: `springdoc.api-docs.enabled=false` e `springdoc.swagger-ui.enabled=false` por padrão. Sem perfil (inclusive execução local), `/v3/api-docs` e `/swagger-ui.html` dão 404.
+- `application-dev.properties` (novo): liga os dois. Dev é o único perfil que serve o contrato e o Swagger UI.
+- `application-hom.properties`: desliga os dois. Até aqui homologação servia o contrato.
+- `application-prod.properties`: sem mudança de valor (já desligava desde a M-056); comentário atualizado.
+- README do backend: como ver o Swagger localmente sem carregar o perfil `dev` (que traz os beans da massa de teste).
+
+### Decisão do PO
+
+- O Swagger fica ligado só em dev; homologação também fica desligada (08/12/2026).
+
+### Verificação
+
+- Testes com contexto Spring real e Mongo real, um por perfil: `OpenApiSemPerfilTest` (404), `OpenApiDevTest` (200 no contrato), `OpenApiHomologacaoTest` (404) e `OpenApiProducaoTest` (404). O `OpenApiContratoTest` liga o contrato explicitamente, porque roda sem perfil. Os cinco passaram no desktop.
+- **Não verificado:** se o aviso do Sentry some em dev depois do deploy.
