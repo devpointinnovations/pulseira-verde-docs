@@ -4760,3 +4760,55 @@ Medido em 03/12/2026, sobre a `develop` dos dois repositórios:
 - **Backend:** `ContagemFeedbacksServiceTest` (relógio fixo) e `AdminFeedbackContagemIntegracaoTest` (Mongo real e filtro de segurança real: 401 sem token, 403 para USER, ADMIN conta 2 de 3 feedbacks, o de 91 dias fica de fora). Sem a regra nova do `SecurityConfig`, o teste do 403 falha. Suíte completa: 794 testes (eram 789). Cobertura do código novo: 100% das linhas. Contrato OpenAPI: 46 → 47 operações.
 - **Painel:** 135 testes (eram 126), `dashboard.ts` e `feedback.ts` com 100% das linhas; `ng build` limpo.
 - **Não verificado:** E2E com login ADMIN real contra o backend de dev; Sonar e CD rodam nos PRs.
+
+---
+
+## M-097 — Check-in automático com o app fechado conta a partir da entrada, e Sentry no backend
+
+**Data:** 08/12/2026 · **Origem:** teste de campo de 07/12/2026: com o app fechado, o tempo no hospital só começava quando o app era aberto · **PRs:** [pulseira-verde-mobile #31](https://github.com/devpointinnovations/pulseira-verde-mobile/pull/31) e [pulseira-verde-backend #34](https://github.com/devpointinnovations/pulseira-verde-backend/pull/34)
+
+### Causa
+
+- No banco, 198 de 198 visitas `GEOFENCE` em dev e 3 de 3 em homologação tinham `entrada` igual a `criadoEm` (diferença de até 5 s). O check-in automático não enviava `ocorridoEm`, então a visita começava na hora em que o check-in era confirmado.
+- No Android 12+, o serviço em primeiro plano é recusado quando o app está fechado (`ERR_FOREGROUND_SERVICE_START_NOT_ALLOWED`), e com isso ninguém contava os 2 min da RN-01 até a próxima abertura. O Sentry não registrava nada porque `monitoramento.js` descartava esse erro.
+
+### O que mudou
+
+- **App:**
+  - O check-in automático envia `ocorridoEm` com a hora em que a entrada foi vista.
+  - Quando o acompanhamento não liga, a tarefa do evento de região espera a RN-01 (2 min) ou a RN-03 (5 min) e confirma ali mesmo, por no máximo 8 min (o job do Android é encerrado por volta dos 10 min).
+  - A recusa do sistema vai ao Sentry como aviso, uma vez por processo.
+  - Uma confirmação mais de 3 min além da regra vira aviso, com o gatilho que a confirmou (timer, evento, tarefa, acompanhamento ou abertura).
+- **Diagnóstico no celular:**
+  - `src/config/diagnostico.js` registra cada passo no logcat (`[PulseiraVerde]`), no rastro do Sentry e num registro local dos últimos 300 passos.
+  - Não registra coordenada, hospital, e-mail nem token.
+  - O registro é enviado pelo Perfil, em "Diagnóstico do check-in automático", e essa opção fica escondida em produção.
+- **Backend:**
+  - Entram `sentry-spring-boot-4-starter` e `sentry-logback` 8.67.0, ligados só quando existe `SENTRY_DSN`.
+  - `send-default-pii=false`, e o `FiltroSentryLgpd` tira e-mail, JWT, coordenada, query string e cookies antes do envio.
+  - Novos logs `[Visita]` de check-in e checkout, com o atraso em segundos e sem ids, e `[GpsInterrompido]`.
+  - WARN quando o `ocorridoEm` é recusado.
+- **Deploy:** o `cd-backend-google.yml` entrega o secret ao Cloud Run. Dev e homologação usam o mesmo `SENTRY_DSN` (decisão do PO), e produção lê `SENTRY_DSN_PROD`.
+
+### Decisões do PO
+
+- O check-in dispara com o app totalmente fechado.
+- RN-01 (2 min) e RN-03 (5 min) permanecem.
+- Sem o plugin Gradle do Sentry (envio do código-fonte): o ganho não compensa.
+
+### Verificação
+
+- **App:** 10 cenários novos com o app fechado em `GeofencingTaskService.test.js`, mais `diagnostico.test.js`. A suíte tinha 1065 testes. No Sonar do PR, 94,6% de cobertura do código novo.
+- **Backend:**
+  - Testes novos: `VisitaAppFechadoTest` (6), `FiltroSentryLgpdTest` (8) e `SentryConfiguracaoTest` (2). A suíte tem 808 testes; os 2 do `SeedRunnerGemeosTest` só falham com locale não UTF-8.
+  - No Sonar do PR, 100% de cobertura do código novo.
+  - O CD de dev ficou verde depois do merge.
+- **Sonar:** os dois PRs reprovaram na primeira análise e foram corrigidos antes do merge:
+  - backend: regex de e-mail com grupo repetido (S5998);
+  - app: promessa solta devolvida por `registrarDiagnostico`.
+- **Não verificado:** teste em aparelho com o APK dev novo, entrando num hospital com o app fechado.
+
+### Limites
+
+- Sem o serviço em primeiro plano não há heartbeat. A visita pode cair em `GPS_INTERROMPIDO`, e o checkout com `ocorridoEm` corrige isso dentro de 24h.
+- O deploy de produção falha até existir `SENTRY_DSN_PROD`.
