@@ -1,7 +1,14 @@
 # 📚 Índice Central da Documentação — saude-monitor
 
 > **Sistema de Monitoramento Hospitalar por Geolocalização (Clinical Sanctuary)**
-> Última atualização: 04/12/2026 · Responsável: Gabriel Vogado
+> Última atualização: 09/12/2026 · Responsável: Gabriel Vogado
+
+---
+
+## 📌 Revisão 09/12/2026 — Como registrar uma melhoria
+
+**O que entrou:** o guia [`09-melhoria-continua/Como-Registrar-Melhoria.md`](./09-melhoria-continua/Como-Registrar-Melhoria.md), com quando registrar, o formato da linha do [histórico](./09-melhoria-continua/Historico-Melhorias.md), a seção de detalhe e a regra para marcar o [De-Para](./De-Para-Backlog-Features.md) só com entrega verificada no código. Só documentação de processo; nenhum item existente muda.
+**Sem mudança:** `De-Para-Backlog-Features.md` e `Historico-Melhorias.md`.
 
 ---
 

@@ -6,6 +6,7 @@ Documentação de produto e engenharia do Radar Saúde, o tutorial de uso e o si
 | Pasta | Conteúdo |
 |---|---|
 | [`Documentos/`](Documentos/00-INDICE.md) | Negócio, arquitetura, contratos da API, backlog, ADRs, histórico de melhorias, git-flow e registros de homologação. Comece pelo [índice](Documentos/00-INDICE.md). |
+| [`Documentos/09-melhoria-continua/Como-Registrar-Melhoria.md`](Documentos/09-melhoria-continua/Como-Registrar-Melhoria.md) | Como registrar cada melhoria entregue no histórico e no De-Para. Leia antes de abrir um PR. |
 | [`doc/tutorial-usuario/`](doc/tutorial-usuario/) | Tutorial de primeiros passos no app, com imagens |
 | [`site/`](site/README.md) | Site público (Cloudflare Workers): política de privacidade, termos e exclusão de conta |
 
