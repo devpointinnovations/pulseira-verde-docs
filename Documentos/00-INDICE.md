@@ -1,7 +1,14 @@
 # 📚 Índice Central da Documentação — saude-monitor
 
 > **Sistema de Monitoramento Hospitalar por Geolocalização (Clinical Sanctuary)**
-> Última atualização: 04/12/2026 · Responsável: Gabriel Vogado
+> Última atualização: 09/12/2026 · Responsável: Gabriel Vogado
+
+---
+
+## 📌 Revisão 09/12/2026 — Issues encontrados na validação do app
+
+**O que entrou:** nova pasta [`14-issues/`](./14-issues/README.md) com 16 itens levantados na validação do app, um arquivo por item (9 bugs, 6 melhorias e 1 de segurança, o bloqueio após tentativas de senha). O `README.md` da pasta lista os itens com o rótulo e a situação de cada um. Os arquivos entram como foram recebidos; nenhum item virou issue no GitHub ou estória ainda.
+**Sem mudança:** `De-Para-Backlog-Features.md` e `Historico-Melhorias.md` (levantamento, sem entrega).
 
 ---
 
@@ -712,6 +719,9 @@ Documentos/
 │   ├── MANUAL.md                             ← git-flow, ambientes, promoção, workflows, secrets e qualidade
 │   ├── homologacoes/                         ← um registro por rc (o que entrou, roteiro, resultado)
 │   └── Migracao-Repositorios-devpointinnovations-2026-10-29.md ← divisão do monorepo em quatro repositórios
+│
+├── 14-issues/                                ← issues encontrados na validação do app (um arquivo por item)
+│   └── README.md                             ← lista dos itens com rótulo e situação
 │
 ├── De-Para-Backlog-Features.md               ← status estória × feature (fonte de verdade de status)
 │
