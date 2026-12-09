@@ -116,6 +116,11 @@
 | **M-096** | 04/12/2026 | F-11 | Visão geral do painel: cards de sugestões e feedbacks com dado real | backend #32, admin #5, docs #32 | ✅ Aplicada |
 | **M-097** | 08/12/2026 | — | Check-in automático com o app fechado conta a partir da entrada; Sentry no backend | mobile #31, backend #34 | ✅ Aplicada |
 | **M-098** | 08/12/2026 | SEG-07 | Swagger e contrato OpenAPI só no perfil dev | backend #35 | ✅ Aplicada |
+| **M-099** | 23/11/2026 | — | Plano de liberação dos mapas por região, estado, município e área | docs #5 | ✅ Mergeado |
+| **M-100** | 23/11/2026 | — | Plano de migração para TypeScript e proposta de Design System do app | docs #10 | ✅ Mergeado |
+| **M-101** | 23/11/2026 | — | Auditoria de arquitetura e padrões (base da R2 e da R3) | docs #11 | ✅ Mergeado |
+| **M-102** | 25/11/2026 | — | README do app e GIFs do tutorial no layout atual; ícone do topo trocado | mobile #23, #24 e #26 | ✅ Mergeado |
+| **M-103** | 03/12/2026 | — | Layout de auth e onboarding modernizado, navegação extraída, padronização de DX e GitFlow | mobile #30 e docs #31 | ✅ Mergeado |
 
 ---
 
