@@ -124,6 +124,9 @@
 | **M-104** | 09/12/2026 | — | Check obrigatório "Registro no Historico": PR de código para a develop só passa com o registro no índice | backend #36 | 🟡 Parcial — check ativo nos PRs; ruleset obrigatório pendente do PO |
 | **M-105** | 09/12/2026 | — | Check obrigatório "Registro no Historico" no app | mobile #32 | 🟡 Parcial — check ativo nos PRs; ruleset obrigatório pendente do PO |
 | **M-106** | 09/12/2026 | — | Check obrigatório "Registro no Historico" no painel admin | admin #6 | 🟡 Parcial — check ativo nos PRs; ruleset obrigatório pendente do PO |
+| **M-107** | 09/12/2026 | — | Ajuste do check Registro no Historico: GET explicito na API e leitura do indice mergeado na develop | backend #37 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
+| **M-108** | 09/12/2026 | — | Ajuste do check Registro no Historico no app | mobile #33 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
+| **M-109** | 09/12/2026 | — | Ajuste do check Registro no Historico no painel admin | admin #7 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
 
 ---
 
