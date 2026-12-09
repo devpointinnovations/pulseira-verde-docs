@@ -32,6 +32,90 @@
 | **M-012** | 10/09/2026 | Pedido direto do PO: "Esqueci minha senha" — o link existia sem `onPress` e foi removido em 08/09 até virar estória própria | Recuperação de senha por código de 6 dígitos (OTP): `esqueci-senha`/`redefinir-senha` sob o rate limit de `/api/v1/auth/**` já existente, token hasheado (BCrypt) com TTL 15 min, reset invalida refresh tokens anteriores, tela `EsqueciSenhaScreen`; infraestrutura de e-mail criada do zero (Resend, `@Async`). 4 achados reais do `code-review` aplicados: corrida no upsert, canal lateral de tempo, corrida no contador, precisão do `iat` | #110 | ✅ Aplicada |
 | **M-013** | 10/09/2026 | Lacuna identificada pelo PO na feature de recuperação de senha (#110) | Confirmação obrigatória de e-mail no cadastro: sem verificar, um endereço com erro de digitação ou inexistente nunca recebe o código de "esqueci minha senha" e a conta fica sem recuperação. `POST /auth/registro` passa a enviar código de 6 dígitos (reaproveitando a infra de OTP generalizada), `login` recusa (403 `EMAIL_NAO_CONFIRMADO`) até a confirmação, backfill migra contas antigas para `emailVerificado=true`, tela `ConfirmarEmailScreen` guia o usuário | (este PR) | ✅ Aplicada |
 | **M-014** | 16/09/2026 | Descoberto ao testar os fluxos ao vivo no Expo Web para uma tarefa de documentação (não relatado antes) | Mapa (`GeoLocalizacaoScreen`) e Detalhe do Hospital quebravam com tela preta na Web desde a migração Mapbox: `@rnmapbox/maps` é nativo, sem build Web, e os componentes chegavam `undefined`. Módulo `utils/mapkit` reexporta o SDK nativo no mobile e, via `index.web.js`, implementa o mesmo subconjunto de API com `mapbox-gl` (já dependência não usada) na Web — geofences, marcadores e o seletor de sobreposição (BUG-11) voltam a funcionar no navegador | #117 | ✅ Aplicada |
+| **M-015** | 20/09/2026 | — | Mapa: card do hospital ao tocar no marcador (padrão "Decolar") | #123 | ✅ Aplicada |
+| **M-016** | 22/09/2026 | — | Bottom Tabs atrás da barra de navegação do sistema (Android) | #125 | ✅ Aplicada |
+| **M-017** | 22/09/2026 | — | Ambiente de homologação e APK que atualiza sem desinstalar | #126 (APK) | ✅ Aplicada |
+| **M-018** | 23/09/2026 | — | Rate limit contornável por X-Forwarded-For forjado; limites por ambiente | #131 | ✅ Aplicada |
+| **M-019** | 23/09/2026 | — | Testes de desempenho da homologação: métricas ao vivo, relatório e limites | #133 | ✅ Aplicada |
+| **M-020** | 23/09/2026 | Pentest | `raioKm` negativo derrubava a listagem com HTTP 500 | #136 | ✅ Aplicada |
+| **M-021** | 23/09/2026 | Pentest | F-02/F-03: 401 vs 403 e HSTS ausente | #138 | ✅ Aplicada |
+| **M-022** | 24/09/2026 | — | Re-medição do Épico 8 (E8-01, E8-02, E8-08) | #141 | ✅ Aplicada |
+| **M-023** | 24–25/09/2026 | F-11 / Épico 7 | Painel Administrativo Web: fundação e primeiras estórias | #143, #144, #145, #147, #148, #150, #151 | ✅ Aplicada |
+| **M-024** | 28/09/2026 | — | Feedback pós-saída: piso de 2 min, pedido em 1 min e deep-link da notificação | #163 | ✅ Aplicada |
+| **M-025** | 28/09/2026 | E7-06 | Edição de geofence no painel e o reconciliador que a desfazia | #224 | ✅ Aplicada |
+| **M-026** | 28/09/2026 | — | Mapa do painel vazio após 15 min e divisões pouco legíveis | #224 | ✅ Aplicada |
+| **M-027** | 29/09/2026 | — | Massa de dados de avaliações para o ambiente de desenvolvimento | #224 | ✅ Aplicada |
+| **M-028** | 04/10/2026 | — | Check-in e check-out automáticos com o app fechado | #224 | ✅ Aplicada |
+| **M-029** | 04/10/2026 | — | Avaliação da visita pendente até 24h (sem depender da notificação) | #224 | ✅ Aplicada |
+| **M-030** | 04/10/2026 | — | Trava de contagem de testes e SonarQube Cloud na esteira | #224 | ✅ Aplicada |
+| **M-031** | 04/10/2026 | — | Cobertura mínima de 90% no código novo; cobertura total que não cai | #224 | ✅ Aplicada |
+| **M-032** | 05/10/2026 | SDD TanStack Query | Cliente HTTP único no app (Fase 0) | #183 | ✅ Aplicada |
+| **M-033** | 05/10/2026 | SDD TanStack Query | Sessão global e cache de queries no app (Fase 1) | #184 | ✅ Aplicada |
+| **M-034** | 05/10/2026 | SDD TanStack Query | Heartbeat e geofencing seguem a visita ativa em qualquer tela (Fase 2) | #185 | ✅ Aplicada |
+| **M-035** | 05/10/2026 | SDD TanStack Query | Leituras de hospitais com TanStack Query (Fase 3) | #186 (via #191) | ✅ Aplicada |
+| **M-036** | 05/10/2026 | SDD TanStack Query | Check-in, checkout e feedback com mutações (Fase 4) | #187 (via #191) | ✅ Aplicada |
+| **M-037** | 05/10/2026 | — | Visitas longas deixam de cair como GPS_INTERROMPIDO | #188 | ✅ Aplicada |
+| **M-038** | 05/10/2026 | — | Sinal da visita com o app fechado | #189 | ✅ Aplicada |
+| **M-039** | 05/10/2026 | — | CI e Sonar também em PR empilhado | #190 | ✅ Aplicada |
+| **M-040** | 08/10/2026 | — | Pacote `agregado` do backend passa a se chamar `indicador` | #194 | ✅ Aplicada |
+| **M-041** | 14/10/2026 | — | Exclusão de conta passa a apagar aparelho, GPS e comentário | #224 | ✅ Aplicada |
+| **M-042** | 14/10/2026 | — | Site público com política de privacidade, termos e exclusão de conta | #224 | ✅ Aplicada |
+| **M-043** | 14/10/2026 | — | Textos legais do app alinhados à política publicada | #224 | ✅ Aplicada |
+| **M-044** | 14/10/2026 | — | Aviso de localização em segundo plano no formato da Play Store | #224 | ✅ Aplicada |
+| **M-045** | 14/10/2026 | — | Manifesto de release sem sobreposição de tela e sem HTTP aberto | #224 | ✅ Aplicada |
+| **M-046** | 14/10/2026 | — | AAB de produção para a Play Store | #224 | ✅ Aplicada |
+| **M-047** | 18/10/2026 | SEG-02 | Visita e feedback anônimos só para o aparelho dono | #224 | ✅ Aplicada |
+| **M-048** | 18/10/2026 | DAD-01, ARQ-04 | Pontos de GPS apagados ao encerrar a visita; vínculo pessoal só por 90 dias | #224 | ✅ Aplicada |
+| **M-049** | 18/10/2026 | SEG-01 | Só avaliação com prova de presença conta no indicador público | #224 | ✅ Aplicada |
+| **M-050** | 18/10/2026 | SOL-02 | Seed e tarefas de inicialização com trava distribuída | #224 | ✅ Aplicada |
+| **M-051** | 18/10/2026 | ARQ-02 | Rate limit por identidade e renovação de sessão fora do limite por IP | #224 | ✅ Aplicada |
+| **M-052** | 18/10/2026 | ARQ-01, ARQ-03 | Catálogo público com cache HTTP e cache curto no filtro JWT | #224 | ✅ Aplicada |
+| **M-053** | 18/10/2026 | SOL-05, ARQ-08 | Jobs periódicos disparáveis pelo Cloud Scheduler, com trava e log | #224 | ✅ Aplicada |
+| **M-054** | 18/10/2026 | SOL-09, SEG-03 | E-mail de código dentro da requisição, piso de tempo e limite por destino | #224 | ✅ Aplicada |
+| **M-055** | 18/10/2026 | ARQ-05, SOL-07, ARQ-09 | Contenção de falhas, pool do banco e configuração remota | #224 | ✅ Aplicada |
+| **M-056** | 18/10/2026 | SEG-07, SEG-06 | Swagger fora de produção, admin sem senha padrão e contêiner sem root | #224 | ✅ Aplicada |
+| **M-057** | 18/10/2026 | APP-01, APP-03 | Catálogo local no geofencing e versão mínima do app | #224 | ✅ Aplicada |
+| **M-058** | 19/10/2026 | — | Nomes de métodos do Épico 9 no padrão do Java | #206 a #216 | ✅ Aplicada |
+| **M-059** | 21/10/2026 | Teste de campo rc.6 | Lista sem esperar o servidor, temporizador da visita automática e checkout | #220 | ✅ Aplicada |
+| **M-060** | 22/10/2026 | — | Render aposentado: sem rollback para o Render e sem keep-alive | #224 | ✅ Aplicada |
+| **M-061** | 22/10/2026 | — | Lista de hospitais só baixa o catálogo quando ele muda | #224 | ✅ Aplicada |
+| **M-062** | 22/10/2026 | — | Mapa lê a cópia do catálogo no aparelho | #225 | ✅ Aplicada |
+| **M-063** | 22/10/2026 | — | Editar a avaliação em até 15 dias e ver o hospital no Histórico | #228 | ✅ Aplicada |
+| **M-064** | 22/10/2026 | — | Mapa com um hospital só não vai ao zoom máximo | #229 | ✅ Aplicada |
+| **M-065** | 23/10/2026 | — | README que apresenta o produto, com o guia técnico em Documentos/ | #232 | ✅ Aplicada |
+| **M-066** | 23/10/2026 | — | Deploy do backend espera o readiness de verdade | #234 | ✅ Aplicada |
+| **M-067** | 23/10/2026 | — | Alarme de CD vermelho e conferência do CD após o merge | #235 | ✅ Aplicada |
+| **M-068** | 23/10/2026 | — | Checkout que chega atrasado corrige a visita encerrada sem sinal | #237 | ✅ Aplicada |
+| **M-069** | 28/10/2026 | — | Crash reporting no app: erros passam a chegar ao Sentry | ver seção (sem número) | ✅ Aplicada |
+| **M-070** | 04/11/2026 | — | Sinal e saída da visita com sessão vencida; entrada sem internet ganha saída | ver seção (sem número) | ✅ Aplicada |
+| **M-071** | 09/11/2026 | — | Mapa volta para MapLibre, sem cobrança por usuário ativo | ver seção (sem número) | ✅ Aplicada |
+| **M-072** | 09/11/2026 | — | Teste do teto por IP deixa de falhar na virada do minuto | ver seção (sem número) | ✅ Aplicada |
+| **M-073** | 05/11/2026 | SEG-05, ADR-013 | Painel admin sem token no `sessionStorage`: refresh em cookie `HttpOnly` | ver seção (sem número) | ✅ Aplicada |
+| **M-074** | 11/11/2026 | — | Projeto passa a se chamar Pulseira Verde | ver seção (sem número) | ✅ Aplicada |
+| **M-075** | 11/11/2026 | — | Fila offline enviada com o app fechado, a cada ~15 min | ver seção (sem número) | ✅ Aplicada |
+| **M-076** | 11/11/2026 | SEG-04 | Chave do JWT com rotação por `kid` | ver seção (sem número) | ✅ Aplicada |
+| **M-077** | 29/10 e 16/11/2026 | — | Um repositório por área na conta devpointinnovations | ver seção | ✅ Aplicada |
+| **M-078** | 16–22/11/2026 | — | Nomes Pulseira Verde, recorte do Sonar e Sentry fora do APK | ver seção | ✅ Aplicada |
+| **M-079** | 21–23/11/2026 | — | Layout novo do app e funcionamento offline total | ver seção | ✅ Aplicada |
+| **M-080** | 23/11/2026 | — | Início, ícone e fonte alinhados ao design aprovado | ver seção | ✅ Aplicada |
+| **M-081** | 23/11/2026 | — | Uma só visita ativa por pessoa, garantida pelo banco | ver seção | ✅ Aplicada |
+| **M-082** | 23/11/2026 | — | Teste de arquitetura impede novos ciclos e acessos diretos entre módulos | ver seção | ✅ Aplicada |
+| **M-083** | 23/11/2026 | — | Fachadas de consulta no lugar de repository de outro módulo | ver seção | ✅ Aplicada |
+| **M-084** | 23/11/2026 | E8-06 (parte 2) | Regras de alerta e painel de latência por rota, portáteis | ver seção | ✅ Aplicada |
+| **M-085** | 23–24/11/2026 | — | `document` de outro módulo: de 221 usos para zero | ver seção | ✅ Aplicada |
+| **M-086** | 24/11/2026 | Padrão do PO | Sem tipo aninhado e `@Builder` nos records | ver seção | ✅ Aplicada |
+| **M-087** | 24/11/2026 | — | Ciclos entre módulos do backend: de 28 arestas para zero | ver seção | ✅ Aplicada |
+| **M-088** | 24/11/2026 | — | Records de resposta com `@Builder`, em todos os módulos do backend | ver seção | ✅ Aplicada |
+| **M-089** | 24/11/2026 | — | Controlador dos dados passa a ser a Dev Point Innovations LTDA | ver seção | ✅ Aplicada |
+| **M-090** | 24/11/2026 | E4-06 | Tendência simples da nota no detalhe do hospital | backend #24, mobile #19, docs #21 | ✅ Aplicada |
+| **M-091** | 24/11/2026 | — | Início: busca e seleção de hospital no mapa, com folha de 3 alturas | ver seção | ✅ Aplicada |
+| **M-092** | 24/11/2026 | — | Início: folha limitada a 60% da tela e botão de localizar | ver seção | ✅ Aplicada |
+| **M-093** | 25/11/2026 | — | Check-in automático com unidades sobrepostas: avisar e escolher | ver seção | ✅ Aplicada |
+| **M-094** | 25/11/2026 | — | Pré-release `dev` na aba Releases (app e backend) | mobile #27, backend #27 | ✅ Aplicada |
+| **M-095** | 02/12/2026 | ARQ-07 | Migrações versionadas de índices | ver seção | ✅ Aplicada |
+| **M-096** | 04/12/2026 | F-11 | Visão geral do painel: cards de sugestões e feedbacks com dado real | backend #32, admin #5, docs #32 | ✅ Aplicada |
+| **M-097** | 08/12/2026 | — | Check-in automático com o app fechado conta a partir da entrada; Sentry no backend | mobile #31, backend #34 | ✅ Aplicada |
+| **M-098** | 08/12/2026 | SEG-07 | Swagger e contrato OpenAPI só no perfil dev | backend #35 | ✅ Aplicada |
 
 ---
 
@@ -4660,7 +4744,7 @@ Medido em 25/11/2026, com os dois PRs aplicados sobre a `develop`:
 
 ## M-090 — Tendência simples da nota no detalhe do hospital (E4-06)
 
-**Data:** 24/11/2026 · **Origem:** E4-06, última estória funcional do app ainda pendente (ficha das pendências de 13/11/2026); janela e limiar escolhidos pelo PO em 24/11/2026 · **PRs:** pulseira-verde-backend e pulseira-verde-mobile (`feature/E4-06-tendencia-simples`)
+**Data:** 24/11/2026 · **Origem:** E4-06, última estória funcional do app ainda pendente (ficha das pendências de 13/11/2026); janela e limiar escolhidos pelo PO em 24/11/2026 · **PRs:** pulseira-verde-backend #24 e pulseira-verde-mobile #19 (`feature/E4-06-tendencia-simples`), mais pulseira-verde-docs #21 (registro)
 
 ### O que mudou
 
