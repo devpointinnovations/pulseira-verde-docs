@@ -127,6 +127,7 @@
 | **M-107** | 09/12/2026 | — | Ajuste do check Registro no Historico: GET explicito na API e leitura do indice mergeado na develop | backend #37 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
 | **M-108** | 09/12/2026 | — | Ajuste do check Registro no Historico no app | mobile #33 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
 | **M-109** | 09/12/2026 | — | Ajuste do check Registro no Historico no painel admin | admin #7 | 🟡 Parcial — aguarda merge do PR de codigo e ruleset do PO |
+| **M-110** | 09/12/2026 | — | Contexto do erro (etapa, status, código, idade) e 100 migalhas no crash reporting do geofencing | mobile #34 | 🟡 Em revisão — aguarda merge do PR de código e do PO |
 
 ---
 
